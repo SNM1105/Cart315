@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using System.Collections.Generic;
 
 public class FishOutline : MonoBehaviour
 {
@@ -13,7 +14,9 @@ public class FishOutline : MonoBehaviour
     private FishSize playerSize;
     private FishEating playerEating;
 
-    private MeshRenderer outlineRenderer;
+    private List<MeshRenderer> outlines =
+        new List<MeshRenderer>();
+
     private MaterialPropertyBlock properties;
 
     void Start()
@@ -29,37 +32,52 @@ public class FishOutline : MonoBehaviour
         playerSize = player.GetComponent<FishSize>();
         playerEating = player.GetComponent<FishEating>();
 
-        GameObject outline = new GameObject("Outline");
-
-        outline.transform.SetParent(transform, false);
-
-        MeshFilter meshFilter =
-            outline.AddComponent<MeshFilter>();
-
-        meshFilter.sharedMesh =
-            GetComponent<MeshFilter>().sharedMesh;
-
-        outlineRenderer =
-            outline.AddComponent<MeshRenderer>();
-
-        outlineRenderer.sharedMaterial = outlineMaterial;
-
-        outlineRenderer.shadowCastingMode =
-            UnityEngine.Rendering.ShadowCastingMode.Off;
-
-        outlineRenderer.receiveShadows = false;
-
         properties = new MaterialPropertyBlock();
+
+        MeshFilter[] meshes =
+            GetComponentsInChildren<MeshFilter>();
+
+        foreach (MeshFilter mesh in meshes)
+        {
+            // Ignore the original sphere and the eyes
+            if (mesh.transform == transform ||
+                mesh.name.Contains("Eye") ||
+                mesh.name.Contains("Pupil"))
+                continue;
+
+            GameObject outline = new GameObject("Outline");
+
+            outline.transform.SetParent(
+                mesh.transform, false
+            );
+
+            MeshFilter filter =
+                outline.AddComponent<MeshFilter>();
+
+            filter.sharedMesh = mesh.sharedMesh;
+
+            MeshRenderer rend =
+                outline.AddComponent<MeshRenderer>();
+
+            rend.sharedMaterial = outlineMaterial;
+
+            rend.shadowCastingMode =
+                UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            rend.receiveShadows = false;
+
+            outlines.Add(rend);
+        }
     }
 
     void Update()
     {
-        if (playerSize == null || outlineRenderer == null)
+        if (playerSize == null || playerEating == null)
             return;
 
-        Color outlineColor;
-
         float ratio = playerEating.requiredSizeRatio;
+
+        Color outlineColor = neutralColor;
 
         if (playerSize.size >= mySize.size * ratio)
         {
@@ -69,13 +87,14 @@ public class FishOutline : MonoBehaviour
         {
             outlineColor = predatorColor;
         }
-        else
+
+        properties.SetColor(
+            "_OutlineColor", outlineColor
+        );
+
+        foreach (MeshRenderer rend in outlines)
         {
-            outlineColor = neutralColor;
+            rend.SetPropertyBlock(properties);
         }
-
-        properties.SetColor("_OutlineColor", outlineColor);
-
-        outlineRenderer.SetPropertyBlock(properties);
     }
 }

@@ -4,18 +4,31 @@ using UnityEngine;
 [RequireComponent(typeof(FishSize))]
 public class FishEating : MonoBehaviour
 {
+    [Header("Eating and Growth")]
     public int score = 0;
     public float growthMultiplier = 0.15f;
     public float requiredSizeRatio = 1.1f;
 
     public GameManager gameManager;
 
+    [Header("Spawn Protection")]
+    public float protectionDuration = 5f;
+
+    private float protectionEndTime;
     private FishSize mySize;
     private bool isDead = false;
+
+    public bool IsProtected =>
+        Time.time < protectionEndTime;
 
     void Awake()
     {
         mySize = GetComponent<FishSize>();
+    }
+
+    public void ActivateProtection()
+    {
+        protectionEndTime = Time.time + protectionDuration;
     }
 
     void OnTriggerEnter(Collider other)
@@ -43,7 +56,10 @@ public class FishEating : MonoBehaviour
         }
 
         // Get eaten by bigger fish
-        else if (otherFish.size >= mySize.size * requiredSizeRatio)
+        else if (
+            otherFish.size >= mySize.size * requiredSizeRatio
+            && !IsProtected
+        )
         {
             isDead = true;
             gameManager.GameOver(score);

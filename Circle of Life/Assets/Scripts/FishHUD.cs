@@ -9,6 +9,7 @@ public class FishHUD : MonoBehaviour
     public FishSize fishSize;
     public FishEating fishEating;
     public FishReproduction fishReproduction;
+    public FishController fishController;
 
     [Header("UI References")]
     public TMP_Text scoreText;
@@ -16,6 +17,11 @@ public class FishHUD : MonoBehaviour
     public TMP_Text growthText;
     public TMP_Text eggPrompt;
     public Image growthBarFill;
+    public TMP_Text protectionText;
+
+    [Header("Stamina UI")]
+    public TMP_Text staminaText;
+    public Image staminaBarFill;
 
     void Update()
     {
@@ -30,6 +36,7 @@ public class FishHUD : MonoBehaviour
         generationText.text =
             "Generation: " + fishReproduction.generation;
 
+        // Growth
         float growth = Mathf.InverseLerp(
             fishReproduction.startingSize,
             fishSize.maxSize,
@@ -39,13 +46,30 @@ public class FishHUD : MonoBehaviour
         growthBarFill.fillAmount = growth;
 
         growthText.text =
-            "Growth: " + Mathf.RoundToInt(growth * 100f) + "%";
+            "Growth: " +
+            Mathf.RoundToInt(growth * 100f) + "%";
 
-        bool fullyGrown = fishSize.size >= fishSize.maxSize;
+        // Stamina
+        float stamina =
+            fishController.currentStamina /
+            fishController.maxStamina;
+
+        staminaBarFill.fillAmount = stamina;
+
+        staminaText.text =
+            "Stamina: " +
+            Mathf.RoundToInt(stamina * 100f) + "%";
+
+        // Egg prompt
+        bool fullyGrown =
+            fishSize.size >= fishSize.maxSize;
 
         eggPrompt.gameObject.SetActive(
-            fullyGrown &&
-            fishEating.enabled
+            fullyGrown && fishEating.enabled
+        );
+
+        protectionText.gameObject.SetActive(
+            fishEating.IsProtected
         );
     }
 }

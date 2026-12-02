@@ -4,23 +4,35 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class FishController : MonoBehaviour
 {
+    [Header("Movement")]
     public float swimSpeed = 5f;
     public float rotationSpeed = 5f;
     public float acceleration = 4f;
 
     public Transform cameraTransform;
 
-    private Rigidbody rb;
-    private Vector3 movement;
-
     [Header("Swimming Boundaries")]
     public float swimArea = 140f;
     public float minHeight = 3f;
     public float maxHeight = 40f;
 
+    [Header("Sprint and Stamina")]
+    public float sprintSpeed = 9f;
+    public float maxStamina = 100f;
+    public float currentStamina = 100f;
+    public float staminaDrain = 25f;
+    public float staminaRecovery = 15f;
+
+    private bool isSprinting;
+    private bool exhausted;
+
+    private Rigidbody rb;
+    private Vector3 movement;
+
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        currentStamina = maxStamina;
     }
 
     void Update()
@@ -49,11 +61,47 @@ public class FishController : MonoBehaviour
             cameraRight * horizontal +
             Vector3.up * vertical
         ).normalized;
+
+        // Sprinting
+        isSprinting =
+            Input.GetKey(KeyCode.LeftShift) &&
+            movement.sqrMagnitude > 0.01f &&
+            currentStamina > 0f &&
+            !exhausted;
+
+        if (isSprinting)
+        {
+            currentStamina -= staminaDrain * Time.deltaTime;
+
+            if (currentStamina <= 0f)
+            {
+                exhausted = true;
+                isSprinting = false;
+            }
+        }
+        else
+        {
+            currentStamina += staminaRecovery * Time.deltaTime;
+        }
+
+        currentStamina = Mathf.Clamp(
+            currentStamina, 0f, maxStamina
+        );
+
+        if (currentStamina >= maxStamina * 0.25f)
+        {
+            exhausted = false;
+        }
     }
-    
+
     void FixedUpdate()
     {
-        Vector3 targetVelocity = movement * swimSpeed;
+        rb.angularVelocity = Vector3.zero;
+        
+        float currentSpeed =
+            isSprinting ? sprintSpeed : swimSpeed;
+
+        Vector3 targetVelocity = movement * currentSpeed;
 
         rb.linearVelocity = Vector3.Lerp(
             rb.linearVelocity,
@@ -75,7 +123,7 @@ public class FishController : MonoBehaviour
                 targetRotation,
                 rotationSpeed * Time.fixedDeltaTime
             ));
-        } // Close the rotation statement HERE
+        }
 
         // Swimming boundaries
         Vector3 boundedPosition = rb.position;
@@ -97,5 +145,4 @@ public class FishController : MonoBehaviour
             rb.position = boundedPosition;
         }
     }
-
 }

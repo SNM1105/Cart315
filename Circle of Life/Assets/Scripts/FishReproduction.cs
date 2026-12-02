@@ -87,9 +87,13 @@ public class FishReproduction : MonoBehaviour
         foreach (Collider col in colliders)
             col.enabled = true;
 
+        controller.currentStamina = controller.maxStamina;
+
+        eating.ActivateProtection();
+
         controller.enabled = true;
         eating.enabled = true;
-
+        
         isHatching = false;
 
         Debug.Log("Generation: " + generation);
