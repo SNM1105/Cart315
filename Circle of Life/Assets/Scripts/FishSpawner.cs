@@ -22,6 +22,10 @@ public class FishSpawner : MonoBehaviour
     public float safeRadius = 30f;
     public int starterFishCount = 15;
 
+    [Header("Respawning")]
+    public float respawnInterval = 2f;
+    private float respawnTimer;
+
     void Start()
     {
         for (int i = 0; i < fishCount; i++)
@@ -29,6 +33,26 @@ public class FishSpawner : MonoBehaviour
             SpawnFish(i < starterFishCount);
         }
     }
+
+    void Update()
+{
+    respawnTimer += Time.deltaTime;
+
+    if (respawnTimer >= respawnInterval)
+    {
+        respawnTimer = 0f;
+
+        int currentFishCount =
+            FindObjectsByType<FishAI>(
+                FindObjectsSortMode.None
+            ).Length;
+
+        if (currentFishCount < fishCount)
+        {
+            SpawnFish(false);
+        }
+    }
+}
 
     void SpawnFish(bool starterFish)
     {

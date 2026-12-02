@@ -20,7 +20,7 @@ public class FishEating : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (isDead)
+        if (isDead || !enabled)
             return;
 
         FishSize otherFish = other.GetComponent<FishSize>();

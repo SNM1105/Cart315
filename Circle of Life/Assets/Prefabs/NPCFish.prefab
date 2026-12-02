@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 4884580310960077944}
   - component: {fileID: 7666728369539737788}
   - component: {fileID: 7791568528534140765}
+  - component: {fileID: -2205481644782655839}
   m_Layer: 0
   m_Name: NPCFish
   m_TagString: Untagged
@@ -160,6 +161,10 @@ MonoBehaviour:
   swimArea: 40
   minHeight: 2
   maxHeight: 15
+  detectionRange: 8
+  chaseSpeed: 4
+  fleeSpeed: 3.5
+  sizeRatio: 1.1
 --- !u!114 &7791568528534140765
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -174,3 +179,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FishSize
   size: 0.6
   maxSize: 4
+--- !u!114 &-2205481644782655839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 15308846630147573}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd4a18b5be84c00409f67ef45bb3af62, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishOutline
+  outlineMaterial: {fileID: 2100000, guid: 04f99086873fd204a8e63d2e16679de3, type: 2}
+  edibleColor: {r: 0, g: 1, b: 0, a: 1}
+  predatorColor: {r: 1, g: 0, b: 0, a: 1}
+  neutralColor: {r: 1, g: 1, b: 1, a: 1}

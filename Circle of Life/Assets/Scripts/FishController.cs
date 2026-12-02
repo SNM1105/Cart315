@@ -13,6 +13,11 @@ public class FishController : MonoBehaviour
     private Rigidbody rb;
     private Vector3 movement;
 
+    [Header("Swimming Boundaries")]
+    public float swimArea = 140f;
+    public float minHeight = 3f;
+    public float maxHeight = 40f;
+
     void Start()
     {
         rb = GetComponent<Rigidbody>();
@@ -45,7 +50,7 @@ public class FishController : MonoBehaviour
             Vector3.up * vertical
         ).normalized;
     }
-
+    
     void FixedUpdate()
     {
         Vector3 targetVelocity = movement * swimSpeed;
@@ -70,6 +75,27 @@ public class FishController : MonoBehaviour
                 targetRotation,
                 rotationSpeed * Time.fixedDeltaTime
             ));
+        } // Close the rotation statement HERE
+
+        // Swimming boundaries
+        Vector3 boundedPosition = rb.position;
+
+        boundedPosition.x = Mathf.Clamp(
+            boundedPosition.x, -swimArea, swimArea
+        );
+
+        boundedPosition.y = Mathf.Clamp(
+            boundedPosition.y, minHeight, maxHeight
+        );
+
+        boundedPosition.z = Mathf.Clamp(
+            boundedPosition.z, -swimArea, swimArea
+        );
+
+        if (boundedPosition != rb.position)
+        {
+            rb.position = boundedPosition;
         }
     }
+
 }
