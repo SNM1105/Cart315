@@ -62,6 +62,12 @@ public class FishReproduction : MonoBehaviour
             Quaternion.identity
         );
 
+        transform.localScale = new Vector3(
+            startingSize,
+            startingSize,
+            startingSize * 2f
+        );
+
         foreach (Renderer rend in renderers)
             rend.enabled = false;
 
@@ -81,8 +87,10 @@ public class FishReproduction : MonoBehaviour
 
         Destroy(egg);
 
-        foreach (Renderer rend in renderers)
-            rend.enabled = true;
+        foreach (Renderer r in renderers)
+        {
+            r.enabled = r.gameObject != gameObject;
+        }
 
         foreach (Collider col in colliders)
             col.enabled = true;

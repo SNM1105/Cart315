@@ -18,6 +18,10 @@ public class FishEating : MonoBehaviour
     private FishSize mySize;
     private bool isDead = false;
 
+    [Header("Eating Sound")]
+    public AudioSource eatingAudioSource;
+    public AudioClip eatingSound;
+
     public bool IsProtected =>
         Time.time < protectionEndTime;
 
@@ -45,6 +49,13 @@ public class FishEating : MonoBehaviour
         if (mySize.size >= otherFish.size * requiredSizeRatio)
         {
             float growth = otherFish.size * growthMultiplier;
+
+            // Play eating sound
+            if (eatingAudioSource != null && eatingSound != null)
+            {
+                eatingAudioSource.pitch = Random.Range(0.9f, 1.1f);
+                eatingAudioSource.PlayOneShot(eatingSound);
+            }
 
             other.gameObject.SetActive(false);
             Destroy(other.gameObject);
